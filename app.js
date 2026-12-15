@@ -1,6 +1,7 @@
 /* حصة — التطبيق */
 (function () {
   const H = window.HISSA;
+  const F = H.flags || { accounts: false, paywall: false };
   const $ = (sel, root) => (root || document).querySelector(sel);
   const view = $('#view');
   const KEY = 'hissa.v1';
@@ -46,12 +47,12 @@
   });
 
   /* ---------------- state ---------------- */
-  const DEF = { theme: 'auto', done: {}, exams: {}, last: null };
+  const DEF = { theme: 'auto', done: {}, exams: {}, last: null, pos: {}, rate: 1, account: { active: false, plan: null } };
   let st = load();
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return Object.assign({}, DEF, raw, { done: raw.done || {}, exams: raw.exams || {} });
+      return Object.assign({}, DEF, raw, { done: raw.done || {}, exams: raw.exams || {}, pos: raw.pos || {}, account: raw.account || { active: false, plan: null } });
     } catch (e) { return Object.assign({}, DEF); }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -136,6 +137,26 @@
     if (!str) return 0;
     const p = String(str).split(':').map(Number);
     return p.length === 3 ? p[0] * 60 + p[1] : (p.length === 2 ? p[0] : 0);
+  }
+  function minutesOf(lesson) {
+    return lesson.sections.reduce((m, s) => m + s.items.reduce((n, i) => n + (i.type === 'video' ? dur(i.d) : 0), 0), 0);
+  }
+  function examsOf(lesson) { return lesson.sections.reduce((n, s) => n + s.items.filter(i => i.type === 'exam').length, 0); }
+  function durText(m) {
+    if (!m) return '';
+    const h = Math.floor(m / 60), r = m % 60;
+    if (!h) return ar(r) + ' دقيقة';
+    return hourWord(h) + (r ? ' و' + ar(r) + ' دقيقة' : '');
+  }
+  function lessonMeta(l) {
+    const ex = examsOf(l);
+    return [partWord(itemsOf(l).length), durText(minutesOf(l)), ex ? N(ex, 'امتحان', 'امتحانين', 'امتحانات', 'امتحانًا') : '']
+      .filter(Boolean).join(' · ');
+  }
+  function locked(item) { return !!F.paywall && !(st.account && st.account.active); }
+  function showLocked(it) {
+    openSheet('الحساب مش مفعّل', '<p>الجزء ده جوه الاشتراك. حسابك لسه مش مفعّل.</p>' +
+      '<p class="note">الاشتراك لسه مش متوصل بأي طريقة دفع في النسخة دي، فكل الدروس مفتوحة. أول ما يبقى فيه تحصيل، هيتفتح من هنا.</p>');
   }
   function ar(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
   function pl(n, one, two, few, many) { n = Math.abs(n); return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? few : many; }
@@ -222,6 +243,15 @@
       '</a>';
   }
 
+  function courseCard(c) {
+    const cs = courseStats(c);
+    return '<a class="card" href="#/c:' + c.path + '">' +
+      '<div class="card-top"><span class="card-ico">' + ico('play', 18) + '</span>' +
+      '<div style="min-width:0"><h3>' + c.title + '</h3>' +
+      '<p class="sub" style="margin-top:2px">' + c.teacher + ' · ' + c.subject.name + '</p></div></div>' +
+      '<p class="sub">' + lessonWord(cs.lessons) + ' · ' + partWord(cs.total) + '</p>' + bar(cs.pct) +
+      '<div class="row"><span>مكتمل ' + ar(cs.done) + ' من ' + partWord(cs.total) + '</span><span class="go">افتح ' + ico('fwd', 15) + '</span></div></a>';
+  }
   function renderHome() {
     crumbs([{ label: 'الرئيسية', href: '#/' }]);
     setProgressBar(null);
@@ -243,6 +273,8 @@
       '<p class="lede">دروسك في مكان واحد: فيديو الشرح من قناة المدرس، ملخص مكتوب، وامتحان تقيس بيه نفسك.</p>' +
       '</div>' +
       (resumeCard() ? '<div style="margin-bottom:26px">' + resumeCard() + '</div>' : '') +
+      (Object.keys(COURSES).length ? '<div class="sect"><div class="sect-head"><h2>كورسات مقترحة</h2><span class="count">' + ar(Object.keys(COURSES).length) + '</span></div>' +
+        '<div class="grid">' + Object.keys(COURSES).map(k => courseCard(COURSES[k])).join('') + '</div></div>' : '') +
       '<div class="sect-head"><h2>الشعب</h2><span class="count">' + ar(H.tracks.length) + '</span></div>' +
       '<div class="grid">' + tracks + '</div>' +
       (ready.length ? '<div class="sect"><div class="sect-head"><h2>مواد فيها دروس جاهزة</h2><span class="count">' + ar(ready.length) + '</span></div>' +
@@ -321,7 +353,7 @@
     const accs = c.lessons.map((l, i) => {
       const s = lessonStats(l);
       const items = l.sections.map(sec =>
-        '<div><div class="sec-h">' + sec.title + '</div><div class="items' + (sec.items.length > 1 ? ' two' : '') + '">' +
+        '<details class="sec" open><summary class="sec-h"><span>' + sec.title + '</span><span class="sec-n">' + ar(sec.items.length) + '</span><span class="sec-tg"></span></summary><div class="items' + (sec.items.length > 1 ? ' two' : '') + '">' +
         sec.items.map(it => {
           const r = it.type === 'exam' ? examResult(it) : null;
           const done = isDone(it);
@@ -329,12 +361,13 @@
             '<span class="item-ico ' + it.type + '">' + ico(it.type === 'video' ? 'play' : it.type === 'file' ? 'file' : 'exam', 16) + '</span>' +
             '<span class="it"><b>' + it.title + '</b><span>' + it.label + (it.d ? ' · <span dir="ltr">' + it.d + '</span>' : '') + (r ? ' · ' + ar(r.score) + ' من ' + ar(r.total) : '') + '</span></span>' +
             (done ? '<span class="st">' + ico('check', 15) + '</span>' : '') + '</a>';
-        }).join('') + '</div></div>'
+        }).join('') + '</div></details>'
       ).join('');
       return '<details class="acc"' + (i === 0 && s.done === 0 && !st.last ? ' open' : '') + '>' +
         '<summary class="acc-btn"><span class="acc-num">' + ar(i + 1) + '</span>' +
         '<span class="acc-t"><span class="ttl">' + l.title + '</span>' +
-        '<span class="sub">' + ar(s.done) + ' من ' + partWord(s.total) + ' · ' + ar(s.pct) + '٪</span></span>' +
+        '<span class="sub">' + lessonMeta(l) + '</span>' +
+        '<span class="sub2">خلّصت ' + ar(s.done) + ' من ' + ar(s.total) + ' · ' + ar(s.pct) + '٪</span></span>' +
         '<span class="acc-cv">' + ico('chev', 18) + '</span></summary>' +
         '<div class="acc-body">' + items + '</div></details>';
     }).join('');
@@ -353,11 +386,14 @@
     const done = isDone(it);
     return '<div class="card vcard" id="i-' + it.path.replace(/\//g, '_') + '">' +
       '<button class="thumb" type="button" data-play="' + it.path + '" aria-label="شغّل: ' + it.title + '">' +
-      '<img src="https://i.ytimg.com/vi/' + it.yt + '/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src=\'https://i.ytimg.com/vi/' + it.yt + '/hqdefault.jpg\'">' +
+      (it.yt
+        ? '<img src="https://i.ytimg.com/vi/' + it.yt + '/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src=\'https://i.ytimg.com/vi/' + it.yt + '/hqdefault.jpg\'">'
+        : '<span class="hosted">' + ico('play', 30) + '<em>فيديو من حصة</em></span>') +
       '<span class="play"><span>' + icoFill('play', 22) + '</span></span>' +
       (it.d ? '<span class="dur" dir="ltr">' + it.d + '</span>' : '') + '</button>' +
       '<div class="vfoot"><div class="vmeta"><b>' + it.title + '</b>' +
-      '<span>' + it.lesson.course.teacher + ' · يوتيوب</span></div>' +
+      '<span class="vdesc">' + (it.desc || it.lesson.summary) + '</span>' +
+      '<span class="vsrc">' + it.lesson.course.teacher + ' · ' + (it.yt ? 'يوتيوب' : 'فيديو من حصة') + '</span></div>' +
       '<div class="vact"><button class="btn sm ' + (done ? '' : 'ghost') + '" type="button" data-mark="' + it.path + '">' +
       (done ? ico('check', 15) + ' تم' : 'علّم كمكتمل') + '</button></div></div></div>';
   }
@@ -385,7 +421,7 @@
           '<span class="it"><b>' + it.title + '</b><span>ملف من إعداد حصة</span></span>' +
           '<span class="st">' + (done ? ico('check', 15) : 'افتح') + '</span></button>';
       }).join('');
-      return '<section><div class="sec-h">' + sec.title + '</div><div class="items">' + rows + '</div></section>';
+      return '<details class="sec" open><summary class="sec-h"><span>' + sec.title + '</span><span class="sec-n">' + ar(sec.items.length) + '</span><span class="sec-tg"></span></summary><div class="items">' + rows + '</div></details>';
     }).join('');
     const prev = l.course.lessons[l.index - 1], next = l.course.lessons[l.index + 1];
     view.innerHTML = '<div class="narrow">' +
@@ -409,19 +445,88 @@
 
   /* ---------------- item actions ---------------- */
   function openItem(it) {
+    if (locked(it)) return showLocked(it);
     if (it.type === 'video') playVideo(it.path);
     else if (it.type === 'file') openFile(it);
     else go('#/x:' + it.path);
   }
+  let posTimer = null, ytPlayer = null;
+  function loadYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (loadYT.p) return loadYT.p;
+    loadYT.p = new Promise(res => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { try { if (prev) prev(); } catch (e) {} res(); };
+      const sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+      document.head.appendChild(sc);
+    });
+    return loadYT.p;
+  }
+  function fmt(s) { const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
+  const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  function rateLabel(r) { return r === 1 ? 'عادي' : ar(r).replace('.', '٫') + '×'; }
   function playVideo(path) {
     const it = findItem(path);
     if (!it) return;
+    if (locked(it)) return showLocked(it);
     const host = document.getElementById('i-' + path.replace(/\//g, '_'));
     if (!host) { go('#/x:' + path); return; }
-    host.innerHTML = '<div class="player"><iframe src="https://www.youtube.com/embed/' + it.yt + '?rel=0&hl=ar&cc_load_policy=0" title="' + it.title + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
-      '<div class="vfoot"><div class="vmeta"><b>' + it.title + '</b><span>' + it.lesson.course.teacher + ' · يوتيوب</span></div>' +
-      '<div class="vact"><a class="btn sm ghost" href="https://www.youtube.com/watch?v=' + it.yt + '" target="_blank" rel="noopener">' + ico('ext', 14) + ' على يوتيوب</a>' +
+    const start = Math.floor(st.pos[path] || 0);
+    const rate = st.rate || 1;
+    host.innerHTML = '<div class="player">' + (it.yt ? '<div id="ytp"></div>'
+        : '<video id="vidp" controls playsinline preload="metadata" src="' + it.url + '"></video>') + '</div>' +
+      '<div class="vbar"><span class="spd-l">السرعة</span>' +
+      RATES.map(r => '<button class="spd' + (r === rate ? ' on' : '') + '" type="button" data-rate="' + r + '">' + rateLabel(r) + '</button>').join('') +
+      (start > 5 ? '<span class="resume-n">هنكمل من ' + fmt(start) + '</span>' : '') + '</div>' +
+      '<div class="vfoot"><div class="vmeta"><b>' + it.title + '</b>' +
+      '<span class="vdesc">' + (it.desc || it.lesson.summary) + '</span>' +
+      '<span class="vsrc">' + it.lesson.course.teacher + ' · يوتيوب</span></div>' +
+      '<div class="vact">' + (it.yt ? '<a class="btn sm ghost" href="https://www.youtube.com/watch?v=' + it.yt + '" target="_blank" rel="noopener">' + ico('ext', 14) + ' على يوتيوب</a>' : '') +
       '<button class="btn sm" type="button" data-mark="' + it.path + '">' + ico('check', 15) + ' علّم كمكتمل</button></div></div>';
+    clearInterval(posTimer); posTimer = null;
+    if (!it.yt) return playFile(it, path, start, rate);
+    const el = document.getElementById('ytp');
+    loadYT().then(() => {
+      ytPlayer = new window.YT.Player(el, {
+        videoId: it.yt,
+        playerVars: { rel: 0, hl: 'ar', start: start, playsinline: 1 },
+        events: {
+          onReady: e => { try { e.target.setPlaybackRate(st.rate || 1); } catch (x) {} },
+          onStateChange: e => {
+            if (e.data !== 1) { clearInterval(posTimer); posTimer = null; return; }
+            if (posTimer) return;
+            posTimer = setInterval(() => {
+              try {
+                const t = ytPlayer.getCurrentTime(), d = ytPlayer.getDuration();
+                if (!d) return;
+                st.pos[path] = Math.floor(t); save();
+                if (!isDone(it) && t / d > 0.92) { mark(it, true); toast('اتحسب كمكتمل'); }
+              } catch (x) {}
+            }, 4000);
+          }
+        }
+      });
+    });
+  }
+  function playFile(it, path, start, rate) {
+    const host = document.getElementById('i-' + path.replace(/\//g, '_'));
+    if (!host) return;
+    const v = document.getElementById('vidp');
+    if (!v) return;
+    v.playbackRate = rate;
+    v.addEventListener('loadedmetadata', () => {
+      if (start > 5 && start < v.duration - 5) v.currentTime = start;
+    });
+    v.addEventListener('play', () => {
+      clearInterval(posTimer);
+      posTimer = setInterval(() => {
+        const d = v.duration; if (!d) return;
+        st.pos[path] = Math.floor(v.currentTime); save();
+        if (!isDone(it) && v.currentTime / d > 0.92) { mark(it, true); toast('اتحسب كمكتمل'); }
+      }, 4000);
+    });
+    v.addEventListener('pause', () => { clearInterval(posTimer); posTimer = null; st.pos[path] = Math.floor(v.currentTime); save(); });
   }
   function openFile(it) {
     const body = '<ul>' + it.body.map(b => '<li>' + b + '</li>').join('') + '</ul>' +
@@ -487,9 +592,17 @@
 
   /* ---------------- events ---------------- */
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-play],[data-mark],[data-file],[data-exam],[data-retry],[data-opt],[data-open]');
+    const t = e.target.closest('[data-play],[data-mark],[data-file],[data-exam],[data-retry],[data-opt],[data-open],[data-rate]');
     if (!t) return;
-    if (t.dataset.play) { e.preventDefault(); playVideo(t.dataset.play); }
+    if (t.dataset.rate) {
+      e.preventDefault();
+      const r = Number(t.dataset.rate);
+      st.rate = r; save();
+      t.parentNode.querySelectorAll('.spd').forEach(b => b.classList.toggle('on', Number(b.dataset.rate) === r));
+      try { ytPlayer.setPlaybackRate(r); } catch (x) {}
+      const nv = document.getElementById('vidp'); if (nv) nv.playbackRate = r;
+    }
+    else if (t.dataset.play) { e.preventDefault(); playVideo(t.dataset.play); }
     else if (t.dataset.mark) {
       e.preventDefault();
       const path = t.dataset.mark;
