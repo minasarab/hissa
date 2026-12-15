@@ -515,9 +515,8 @@
     const v = document.getElementById('vidp');
     if (!v) return;
     v.playbackRate = rate;
-    v.addEventListener('loadedmetadata', () => {
-      if (start > 5 && start < v.duration - 5) v.currentTime = start;
-    });
+    const seek = () => { if (start > 5 && (!v.duration || start < v.duration - 5)) { try { v.currentTime = start; } catch (e) {} } };
+    if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
     v.addEventListener('play', () => {
       clearInterval(posTimer);
       posTimer = setInterval(() => {
