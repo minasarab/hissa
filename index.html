@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصة</title>
+<meta name="description" content="دروس الثانوية العامة في مكان واحد: فيديو الشرح، الملخصات، والامتحانات.">
+<meta name="theme-color" content="#F5F2EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100E0C" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حصة">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="skip" href="#view">تخطَّ إلى المحتوى</a>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/" aria-label="حصة — الرئيسية">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><rect x="0" y="0" width="24" height="24" rx="6" fill="#7A1F2B"/><rect x="5" y="6.4" width="11" height="2.4" rx="1.2" fill="#F5F2EA"/><rect x="5" y="10.8" width="7" height="2.4" rx="1.2" fill="#F5F2EA" opacity=".62"/><rect x="5" y="15.2" width="11" height="2.4" rx="1.2" fill="#F5F2EA"/></svg>
+      </span>
+      <span class="brand-word">حصة</span>
+    </a>
+    <nav class="crumbs" id="crumbs" aria-label="مسار التصفح"></nav>
+    <div class="tools">
+      <button class="iconbtn" id="installBtn" hidden type="button" aria-label="تثبيت التطبيق">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10.5l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </button>
+      <button class="iconbtn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي"></button>
+    </div>
+  </div>
+  <div class="topbar-progress" id="topProgress" hidden><span></span></div>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <p>الفيديوهات من قنوات المدرسين على يوتيوب، والحقوق لأصحابها. الملخصات والأسئلة من إعداد حصة.</p>
+  <p class="foot-meta">النسخة 0.1 — نسخة أولى للعرض</p>
+</footer>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="iconbtn" data-close type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
