@@ -123,8 +123,8 @@ html[data-theme="dark"] .bar{background:rgba(243,238,228,.13)}
 .acc-cv{color:var(--muted); transition:transform .2s; display:flex; margin-top:2px}
 .acc[open] .acc-cv{transform:rotate(180deg)}
 .acc-body{padding:0 16px 16px; display:grid; gap:14px}
-.sec-h{display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:600; color:var(--ink-2); margin-bottom:9px; padding-bottom:7px; border-bottom:1px solid var(--line)}
-.sec-h::before{content:""; width:6px; height:6px; border-radius:2px; background:var(--accent); flex:0 0 auto}
+.sec-h{display:block; font-size:.8rem; font-weight:600; color:var(--ink-2); margin-bottom:9px; padding-bottom:7px; border-bottom:1px solid var(--line)}
+.sec-h::before{content:""; display:inline-block; width:6px; height:6px; border-radius:2px; background:var(--accent); margin-inline-end:7px; vertical-align:middle}
 .sec-h::after{content:none}
 .items{display:grid; gap:8px}
 
@@ -201,14 +201,14 @@ html[data-theme="dark"] .item-ico{background:rgba(243,238,228,.07)}
 html[data-theme="dark"] .chip{background:rgba(243,238,228,.08)}
 
 /* ---------- collapsible sections ---------- */
-.sec>summary.sec-h{cursor:pointer; list-style:none; user-select:none}
-.sec>summary.sec-h::-webkit-details-marker{display:none}
-.sec-h>span:first-child{flex:1; min-width:0}
-.sec-n{flex:0 0 auto; font-size:.72rem; color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums}
+.sec>summary.sec-sum{cursor:pointer; list-style:none; user-select:none; display:block}
+.sec>summary.sec-sum::-webkit-details-marker{display:none}
+.sec-t{white-space:nowrap}
+.sec-n{font-size:.72rem; color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums}
 html[data-theme="dark"] .sec-n{background:rgba(243,238,228,.08)}
-.sec-tg{flex:0 0 auto; font-size:.7rem; font-weight:500; color:var(--ink-2); border:1px solid var(--line); border-radius:999px; padding:2px 9px; background:var(--surface)}
+.sec-tg{display:inline-block; font-size:.7rem; font-weight:500; color:var(--ink-2); border:1px solid var(--line); border-radius:999px; padding:2px 9px; background:var(--surface)}
 .sec-tg::after{content:"عرض"}
-.sec[open]>.sec-h .sec-tg::after{content:"إخفاء"}
+.sec[open]>.sec-sum .sec-tg::after{content:"إخفاء"}
 .sec>.items{margin-bottom:8px}
 .acc-t .sub2{display:block; font-size:.72rem; color:var(--muted); margin-top:2px}
 
