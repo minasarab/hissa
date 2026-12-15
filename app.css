@@ -123,9 +123,9 @@ html[data-theme="dark"] .bar{background:rgba(243,238,228,.13)}
 .acc-cv{color:var(--muted); transition:transform .2s; display:flex; margin-top:2px}
 .acc[open] .acc-cv{transform:rotate(180deg)}
 .acc-body{padding:0 16px 16px; display:grid; gap:14px}
-.sec-h{display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:600; color:var(--ink-2); margin-bottom:9px}
+.sec-h{display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:600; color:var(--ink-2); margin-bottom:9px; padding-bottom:7px; border-bottom:1px solid var(--line)}
 .sec-h::before{content:""; width:6px; height:6px; border-radius:2px; background:var(--accent); flex:0 0 auto}
-.sec-h::after{content:""; flex:1; height:1px; background:var(--line)}
+.sec-h::after{content:none}
 .items{display:grid; gap:8px}
 
 /* ---------- items ---------- */
@@ -149,7 +149,9 @@ html[data-theme="dark"] .item-ico{background:rgba(243,238,228,.07)}
 .vmeta span{font-size:.78rem; color:var(--muted)}
 .vact{display:flex; gap:8px; flex-wrap:wrap}
 .player{border:1px solid var(--line); border-radius:var(--r); overflow:hidden; background:#000; position:relative}
-.player iframe{display:block; width:100%; aspect-ratio:16/9; border:0}
+.player iframe,.player video{display:block; width:100%; aspect-ratio:16/9; border:0; background:#000}
+.thumb .hosted{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:8px; color:var(--ink-2); background:linear-gradient(140deg,var(--paper-2),var(--surface-2))}
+.thumb .hosted em{font-style:normal; font-size:.76rem}
 .thumb{position:relative; display:block; width:100%; aspect-ratio:16/9; background:linear-gradient(140deg,var(--paper-2),var(--surface-2)); cursor:pointer; border:0; padding:0; overflow:hidden}
 .thumb img{width:100%; height:100%; object-fit:cover; display:block; opacity:.94; background:var(--paper-2)}
 .thumb .play{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
@@ -197,6 +199,29 @@ html[data-theme="dark"] .item-ico{background:rgba(243,238,228,.07)}
 .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
 .chip{font-size:.72rem; padding:2px 8px; border-radius:999px; background:var(--paper-2); color:var(--ink-2)}
 html[data-theme="dark"] .chip{background:rgba(243,238,228,.08)}
+
+/* ---------- collapsible sections ---------- */
+.sec>summary.sec-h{cursor:pointer; list-style:none; user-select:none}
+.sec>summary.sec-h::-webkit-details-marker{display:none}
+.sec-h>span:first-child{flex:1; min-width:0}
+.sec-n{flex:0 0 auto; font-size:.72rem; color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .sec-n{background:rgba(243,238,228,.08)}
+.sec-tg{flex:0 0 auto; font-size:.7rem; font-weight:500; color:var(--ink-2); border:1px solid var(--line); border-radius:999px; padding:2px 9px; background:var(--surface)}
+.sec-tg::after{content:"عرض"}
+.sec[open]>.sec-h .sec-tg::after{content:"إخفاء"}
+.sec>.items{margin-bottom:8px}
+.acc-t .sub2{display:block; font-size:.72rem; color:var(--muted); margin-top:2px}
+
+/* ---------- player controls ---------- */
+.player{border-bottom:0; border-radius:var(--r) var(--r) 0 0}
+.vbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:9px 12px; border:1px solid var(--line); border-top:1px solid var(--line); border-radius:0 0 var(--r) var(--r); background:var(--surface); color:var(--muted); font-size:.78rem}
+.spd-l{margin-inline-end:2px}
+.spd{font:inherit; font-size:.76rem; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-2); cursor:pointer; font-variant-numeric:tabular-nums}
+.spd:hover{border-color:var(--line-2)}
+.spd.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.resume-n{margin-inline-start:auto; font-size:.72rem}
+.vdesc{display:block; font-size:.8rem; color:var(--ink-2); margin-top:3px; line-height:1.6}
+.vsrc{display:block; font-size:.76rem; color:var(--muted); margin-top:2px}
 
 /* ---------- responsive ---------- */
 @media (min-width:880px){
