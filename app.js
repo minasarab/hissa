@@ -359,7 +359,7 @@
           const done = isDone(it);
           return '<a class="item' + (done ? ' done' : '') + '" href="#/l:' + l.path + '" data-open="' + it.path + '">' +
             '<span class="item-ico ' + it.type + '">' + ico(it.type === 'video' ? 'play' : it.type === 'file' ? 'file' : 'exam', 16) + '</span>' +
-            '<span class="it"><b>' + it.title + '</b><span>' + it.label + (it.d ? ' · <span dir="ltr">' + it.d + '</span>' : '') + (r ? ' · ' + ar(r.score) + ' من ' + ar(r.total) : '') + '</span></span>' +
+            '<span class="it"><b>' + it.title + '</b><span>' + it.label + (it.d ? ' · <span dir="ltr">' + it.d + '</span>' : '') + (it.yr ? ' · <span dir="ltr">' + it.yr + '</span>' : '') + (r ? ' · ' + ar(r.score) + ' من ' + ar(r.total) : '') + '</span></span>' +
             (done ? '<span class="st">' + ico('check', 15) + '</span>' : '') + '</a>';
         }).join('') + '</div></details>'
       ).join('');
@@ -393,7 +393,7 @@
       (it.d ? '<span class="dur" dir="ltr">' + it.d + '</span>' : '') + '</button>' +
       '<div class="vfoot"><div class="vmeta"><b>' + it.title + '</b>' +
       '<span class="vdesc">' + (it.desc || it.lesson.summary) + '</span>' +
-      '<span class="vsrc">' + it.lesson.course.teacher + ' · ' + (it.yt ? 'يوتيوب' : 'فيديو من حصة') + '</span></div>' +
+      '<span class="vsrc">' + it.lesson.course.teacher + ' · ' + (it.yt ? 'يوتيوب' : 'فيديو من حصة') + (it.yr ? ' · <span dir="ltr">' + it.yr + '</span>' : '') + '</span></div>' +
       '<div class="vact"><button class="btn sm ' + (done ? '' : 'ghost') + '" type="button" data-mark="' + it.path + '">' +
       (done ? ico('check', 15) + ' تم' : 'علّم كمكتمل') + '</button></div></div></div>';
   }
@@ -481,7 +481,7 @@
       (start > 5 ? '<span class="resume-n">هنكمل من ' + fmt(start) + '</span>' : '') + '</div>' +
       '<div class="vfoot"><div class="vmeta"><b>' + it.title + '</b>' +
       '<span class="vdesc">' + (it.desc || it.lesson.summary) + '</span>' +
-      '<span class="vsrc">' + it.lesson.course.teacher + ' · يوتيوب</span></div>' +
+      '<span class="vsrc">' + it.lesson.course.teacher + ' · يوتيوب' + (it.yr ? ' · <span dir="ltr">' + it.yr + '</span>' : '') + '</span></div>' +
       '<div class="vact">' + (it.yt ? '<a class="btn sm ghost" href="https://www.youtube.com/watch?v=' + it.yt + '" target="_blank" rel="noopener">' + ico('ext', 14) + ' على يوتيوب</a>' : '') +
       '<button class="btn sm" type="button" data-mark="' + it.path + '">' + ico('check', 15) + ' علّم كمكتمل</button></div></div>';
     clearInterval(posTimer); posTimer = null;
