@@ -6,21 +6,23 @@
  *         channel: 'https://www.youtube.com/@handle', channelName: '@handle', lessons: [ ... ] }
  *     (id لازم يكون فريد، وبيتحوّل تلقائيًا لمسار: المادة/id)
  *   - درس جديد: L('عنوان الدرس', 'سطر وصف', [ s(الشرح, [v(...)]), ... ])
- *   - جزء: v(عنوان, 'معرّف الفيديو على يوتيوب', 'المدة') للفيديو،
+ *   - جزء: v(عنوان, 'معرّف الفيديو على يوتيوب', 'المدة', 'سطر وصف') للفيديو من يوتيوب،
+ *          vf(عنوان, 'رابط ملف الفيديو', 'المدة', 'سطر وصف') للفيديو من ملفاتنا (mp4 على السيرفر)،
  *          f(عنوان, ['سطر', 'سطر']) لملف من عندنا،
  *          x(عنوان, [ q('السؤال', ['أ','ب','ج','د'], رقم الإجابة الصح من 0) ]) لامتحان.
  *   - مادة جديدة: ضيفها في SUBJECTS تحت، وحط id بتاعها في subjects بتاع الشعبة.
  *   - الأيقونات المتاحة: bolt, flask, leaf, book, pen, globe, flag, ruler, chart.
  */
 (function () {
-  const v = (title, yt, d) => ({ type: 'video', title, yt, d });
+  const v = (title, yt, d, desc) => ({ type: 'video', src: 'yt', title, yt, d, desc });
+  const vf = (title, url, d, desc) => ({ type: 'video', src: 'file', title, url, d, desc });
   const f = (title, body) => ({ type: 'file', title, body });
   const x = (title, questions) => ({ type: 'exam', title, questions });
   const s = (title, items) => ({ title, items });
   const L = (title, summary, sections) => ({ title, summary, sections });
   const q = (text, options, answer) => ({ text, options, answer });
 
-  const AR = 'الشرح', SOLVE = 'حل الواجب', REV = 'المراجعة', EX = 'الامتحانات';
+  const AR = 'الشرح', SOLVE = 'حل الواجب', REV = 'المراجعة', EX = 'الامتحانات', BANK = 'بنك أسئلة';
 
   /* ---------------------------- فيزياء ---------------------------- */
   const PHY = {
@@ -267,7 +269,10 @@
   ];
 
   window.HISSA = {
-    meta: { name: 'حصة', year: 'الثانوية العامة ٢٠٢٧', version: '0.1' },
+    meta: { name: 'حصة', year: 'الثانوية العامة ٢٠٢٧', version: '0.2' },
+    /* سويتشات الحساب والاشتراك. مقفولة دلوقتي: كل حاجة مفتوحة ومفيش أي تحصيل.
+       أول ما يبقى فيه طريقة دفع، بنفتح paywall وبنخلي accounts شغال، ومفيش كود يتغير غير ده. */
+    flags: { accounts: false, paywall: false },
     tracks: TRACKS,
     subjects: SUBJECTS,
     track: (id) => TRACKS.find(t => t.id === id),
