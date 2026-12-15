@@ -353,7 +353,7 @@
     const accs = c.lessons.map((l, i) => {
       const s = lessonStats(l);
       const items = l.sections.map(sec =>
-        '<details class="sec" open><summary class="sec-h"><span>' + sec.title + '</span><span class="sec-n">' + ar(sec.items.length) + '</span><span class="sec-tg"></span></summary><div class="items' + (sec.items.length > 1 ? ' two' : '') + '">' +
+        '<details class="sec" open><summary class="sec-sum"><div class="sec-h"><span class="sec-t">' + sec.title + '</span> <span class="sec-n">' + partWord(sec.items.length) + '</span> <span class="sec-tg"></span></div></summary><div class="items' + (sec.items.length > 1 ? ' two' : '') + '">' +
         sec.items.map(it => {
           const r = it.type === 'exam' ? examResult(it) : null;
           const done = isDone(it);
@@ -421,7 +421,7 @@
           '<span class="it"><b>' + it.title + '</b><span>ملف من إعداد حصة</span></span>' +
           '<span class="st">' + (done ? ico('check', 15) : 'افتح') + '</span></button>';
       }).join('');
-      return '<details class="sec" open><summary class="sec-h"><span>' + sec.title + '</span><span class="sec-n">' + ar(sec.items.length) + '</span><span class="sec-tg"></span></summary><div class="items">' + rows + '</div></details>';
+      return '<details class="sec" open><summary class="sec-sum"><div class="sec-h"><span class="sec-t">' + sec.title + '</span> <span class="sec-n">' + partWord(sec.items.length) + '</span> <span class="sec-tg"></span></div></summary><div class="items">' + rows + '</div></details>';
     }).join('');
     const prev = l.course.lessons[l.index - 1], next = l.course.lessons[l.index + 1];
     view.innerHTML = '<div class="narrow">' +
