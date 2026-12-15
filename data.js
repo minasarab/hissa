@@ -22,6 +22,17 @@
   const L = (title, summary, sections) => ({ title, summary, sections });
   const q = (text, options, answer) => ({ text, options, answer });
 
+  /* سنة كل فيديو زي ما هي مكتوبة في عنوانه على يوتيوب (اتأكدت من oEmbed).
+     لو الفيديو مش مكتوب عليه سنة، سيبها فاضية — منخمّنش. */
+  const YEARS = {
+    '1NE2NRLen6c': 2021, '8Ha1l5BNwuA': 2026, 'XNk-VM-p9aE': 2024, 'XNbEW-RR2k8': 2021,
+    'Sa2vI6gz6mQ': 2025, 'HkU0JK5VLd8': 2027, 'dh0zfDxL544': 2024,
+    'Ltk82ZXFLVo': 2027, 'V8d3MWseayo': 2027, 'X1S9udfV75A': 2027, 'XWIjYGXAvb4': 2027,
+    'b-jtJD_oRDI': 2027, 'rC9R94yHVgI': 2027, 'H3y_-5u3Usk': 2027, 'QMYVNQqEOGQ': 2027,
+    'FP-oobMaw88': 2027, 'Im0LX_gRVbY': 2027, 'JoIE9huTDVk': 2027, 'ewC7v2B0OVY': 2027,
+    'nOSf-iQ_CUY': 2027, 'UoQCNbiu2ek': 2027
+  };
+
   const AR = 'الشرح', SOLVE = 'حل الواجب', REV = 'المراجعة', EX = 'الامتحانات', BANK = 'بنك أسئلة';
 
   /* ---------------------------- فيزياء ---------------------------- */
@@ -29,7 +40,7 @@
     id: 'phy', name: 'الفيزياء', icon: 'bolt',
     courses: [
       {
-        id: 'phy-abd', title: 'شرح المنهج ٢٠٢٧', teacher: 'محمد عبد المعبود',
+        id: 'phy-abd', title: 'شرح المنهج', teacher: 'محمد عبد المعبود',
         channel: 'https://www.youtube.com/@mr.abdelmaaboud', channelName: '@mr.abdelmaaboud',
         lessons: [
           L('التيار الكهربي وقانون أوم', 'شدة التيار، فرق الجهد، قانون أوم، وتوصيل المقاومات.', [
@@ -87,7 +98,7 @@
         ]
       },
       {
-        id: 'phy-hkh', title: 'المحاضرات ٢٠٢٧', teacher: 'حسام خليل',
+        id: 'phy-hkh', title: 'المحاضرات', teacher: 'حسام خليل',
         channel: 'https://www.youtube.com/@HKhPhysics', channelName: '@HKhPhysics',
         lessons: [
           L('المحاضرة الأولى — التيار الكهربي', 'بداية الفصل الأول بشرح مختلف عن المحاضرة الأولى لعبد المعبود.', [
@@ -267,6 +278,9 @@
       subjects: ['ar', 'en', 'his', 'geo', 'stat', 'fr', 'rel', 'nat']
     }
   ];
+
+  Object.keys(SUBJECTS).forEach(sid => SUBJECTS[sid].courses.forEach(c => c.lessons.forEach(l =>
+    l.sections.forEach(s => s.items.forEach(i => { if (i.yt && YEARS[i.yt]) i.yr = YEARS[i.yt]; })))));
 
   window.HISSA = {
     meta: { name: 'حصة', year: 'الثانوية العامة ٢٠٢٧', version: '0.2' },
